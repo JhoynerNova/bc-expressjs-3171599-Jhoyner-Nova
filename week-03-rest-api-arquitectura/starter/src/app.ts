@@ -3,6 +3,9 @@
 // ============================================
 import express from 'express';
 import { unitsRouter } from './routes/units.routes';
+import { ownersRouter } from './routes/owners.routes';
+import { feesRouter } from './routes/fees.routes';
+import { maintenanceRouter } from './routes/maintenance.routes';
 import { ErrorResponse } from './types';
 
 const app = express();
@@ -18,9 +21,11 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', week: '03', project: 'api-arquitectura' });
 });
 
-// TODO: Cambia 'items' por la ruta de tu dominio (ej: 'books', 'medicines')
+// Rutas del dominio: Administración de Edificios
 app.use('/api/v1/units', unitsRouter);
-
+app.use('/api/v1/owners', ownersRouter);
+app.use('/api/v1/fees', feesRouter);
+app.use('/api/v1/maintenance', maintenanceRouter);
 // Error handler — no modificar
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err.message);

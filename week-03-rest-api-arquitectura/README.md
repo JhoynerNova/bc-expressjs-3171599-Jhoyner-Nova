@@ -1,144 +1,112 @@
-# 🚀 Proyecto Semana 03 — API REST con Arquitectura en Capas
+# 🚀 API REST — Administración de Edificios (Week 03)
 
 ## 🎯 Objetivo
+API REST para la gestión y administración de edificios. Construida usando una arquitectura en 4 capas (`routes → controllers → services → repositories`) y TypeScript.
 
-Construir una API REST completa aplicando la arquitectura en 4 capas (`routes → controllers → services → repositories`) con contratos de respuesta tipados en TypeScript.
+## 📋 Dominio: Administración de Edificios
 
----
+Esta API expone los siguientes recursos:
+- `units` (Unidades/Apartamentos)
+- `owners` (Propietarios)
+- `fees` (Cuotas/Pagos)
+- `maintenance` (Mantenimientos)
 
-## 📋 Tu Dominio Asignado
+## 🏢 Campos y Modelos
 
-**Dominio**: _El instructor te asignará tu dominio único._
-
-Ejemplos de dominios posibles:
-- 📖 Biblioteca → recursos: `books`
-- 💊 Farmacia → recursos: `medicines`
-- 🏋️ Gimnasio → recursos: `members`
-- 🍽️ Restaurante → recursos: `dishes`
-- 🏥 Hospital → recursos: `patients`
-- 🎥 Cine → recursos: `movies`
-
-Adapta **todos los nombres, campos y lógica** al dominio que recibas. El starter usa `items` como nombre genérico.
-
----
-
-## 📁 Estructura del starter
-
-```
-starter/
-├── package.json
-├── tsconfig.json
-├── .env.example
-└── src/
-    ├── app.ts
-    ├── server.ts
-    ├── types.ts              # Tipos a completar para tu dominio
-    ├── routes/
-    │   └── items.routes.ts   # TODO: registrar endpoints
-    ├── controllers/
-    │   └── items.controller.ts # TODO: thin CRUD controller
-    ├── services/
-    │   └── items.service.ts    # TODO: lógica con paginación
-    └── repositories/
-        └── items.repository.ts # TODO: async CRUD + copias defensivas
-```
-
----
-
-## ✅ Requisitos Funcionales
-
-Implementa los siguientes endpoints (adaptados a tu dominio):
-
-| Método | Ruta                 | Status exitoso | Descripción                         |
-|--------|----------------------|----------------|-------------------------------------|
-| GET    | `/api/v1/items`      | 200            | Listar con paginación `?page&limit` |
-| GET    | `/api/v1/items/:id`  | 200            | Obtener por ID                      |
-| POST   | `/api/v1/items`      | 201            | Crear nuevo recurso                 |
-| PUT    | `/api/v1/items/:id`  | 200            | Actualizar recurso existente        |
-| DELETE | `/api/v1/items/:id`  | 204            | Eliminar recurso                    |
-
-### Contratos de respuesta obligatorios
-
-```json
-// GET /items?page=1&limit=5 → 200
-{ "data": [...], "total": 20, "page": 1, "limit": 5 }
-
-// GET /items/1 → 200
-{ "data": { "id": 1, ... } }
-
-// POST /items → 201
-{ "data": { "id": 6, ... } }
-
-// GET /items/999 → 404
-{ "error": "Not Found", "message": "Item 999 not found" }
-```
-
----
-
-## 💡 Ejemplos de Adaptación por Dominio
-
-**Biblioteca — books:**
+### Unit (Unidades)
 ```ts
-interface Book {
+interface Unit {
   id: number;
-  title: string;
-  author: string;
-  isbn: string;
-  available: boolean;
+  unitNumber: string; // Ej: '101A', '502B'
+  type: 'apartment' | 'parking' | 'storage';
+  ownerId: number | null;
+  active: boolean;
   createdAt: string;
 }
 ```
 
-**Farmacia — medicines:**
+### Owner (Propietarios)
 ```ts
-interface Medicine {
+interface Owner {
   id: number;
   name: string;
-  dosage: string;
-  stock: number;
-  expiresAt: string;
-  createdAt: string;
-}
-```
-
-**Gimnasio — members:**
-```ts
-interface Member {
-  id: number;
-  fullName: string;
-  plan: 'basic' | 'premium';
+  email: string;
+  phone: string;
   active: boolean;
-  joinedAt: string;
   createdAt: string;
 }
 ```
 
+### Fee (Cuotas)
+```ts
+interface Fee {
+  id: number;
+  unitId: number;
+  amount: number;
+  status: 'pending' | 'paid' | 'overdue';
+  dueDate: string;
+  createdAt: string;
+}
+```
+
+### Maintenance (Mantenimiento)
+```ts
+interface Maintenance {
+  id: number;
+  description: string;
+  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
+  cost: number;
+  scheduledDate: string;
+  createdAt: string;
+}
+```
+
+## ✅ Endpoints Implementados
+
+Cada recurso soporta los siguientes endpoints (ejemplo con `/api/v1/units`):
+
+| Método | Ruta | Status exitoso | Descripción |
+|--------|------|----------------|-------------|
+| GET | `/api/v1/units` | 200 | Listar todas las unidades (con paginación) |
+| GET | `/api/v1/units/:id` | 200 | Obtener unidad por ID |
+| POST | `/api/v1/units` | 201 | Crear nueva unidad |
+| PUT | `/api/v1/units/:id` | 200 | Actualizar unidad existente |
+| DELETE | `/api/v1/units/:id` | 204 | Eliminar unidad |
+
+*Los mismos endpoints aplican para `/api/v1/owners`, `/api/v1/fees`, y `/api/v1/maintenance`.*
+
+## 💡 Ejemplos de uso con `curl`
+
+**Crear un propietario:**
+```bash
+curl -X POST http://localhost:3000/api/v1/owners \
+-H "Content-Type: application/json" \
+-d '{"name": "Carlos Gomez", "email": "carlos@example.com", "phone": "555-1234", "active": true}'
+```
+
+**Listar cuotas paginadas:**
+```bash
+curl "http://localhost:3000/api/v1/fees?page=1&limit=5"
+```
+
+## 🛠️ Instrucciones de Ejecución Local
+
+1. Navegar al directorio `starter`:
+   ```bash
+   cd starter
+   ```
+2. Instalar las dependencias:
+   ```bash
+   pnpm install
+   ```
+3. Ejecutar el modo desarrollo:
+   ```bash
+   pnpm run dev
+   ```
+4. Para realizar un build y verificar que no hay errores de TypeScript:
+   ```bash
+   pnpm build
+   ```
+
 ---
-
-## 🏗️ Reglas de Arquitectura
-
-1. **Repository**: única capa que toca el store. Todos los métodos `async Promise<T>`.
-2. **Service**: sin imports de Express. Contiene la paginación y validaciones de dominio.
-3. **Controller**: exactamente 3 pasos — extraer → llamar service → responder.
-4. **Routes**: solo mapeo URL → controller function.
-
----
-
-## 🛠️ Instrucciones
-
-1. Clona/copia el `starter/`
-2. Instala dependencias: `pnpm install`
-3. Copia `.env.example` a `.env`
-4. Renombra `items` por el recurso de tu dominio en todos los archivos
-5. Define los campos de tu `Item` en `types.ts`
-6. Implementa en orden: repository → service → controller → routes
-7. Verifica con `pnpm dev` y prueba con Thunder Client o curl
-
----
-
-## 📌 Entregables
-
-1. Código fuente con tu dominio aplicado (sin `items` genérico)
-2. Screenshot de Thunder Client con los 5 endpoints funcionando
-3. Screenshot de `pnpm build` sin errores TypeScript
-4. README actualizado describiendo tu API (dominio, campos, ejemplos)
+Este proyecto cumple con los entregables de la semana 03.
