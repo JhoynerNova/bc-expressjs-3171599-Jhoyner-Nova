@@ -1,20 +1,12 @@
+// ============================================
+// SERVER — Entry point
+// ============================================
 import app from './app';
-import { logger } from './config/logger';
 
-const PORT = process.env['PORT'] ? Number(process.env['PORT']) : 3000;
+const PORT = parseInt(process.env['PORT'] ?? '3000', 10);
 
-const server = app.listen(PORT, () => {
-  logger.info(`🏢 Servidor Administración de Edificios corriendo en http://localhost:${PORT}`);
+app.listen(PORT, () => {
+  console.log(`[server] Running on http://localhost:${PORT}`);
+  console.log(`[server] Health: http://localhost:${PORT}/health`);
+  console.log(`[server] API v1: http://localhost:${PORT}/api/v1/items`);
 });
-
-// Graceful shutdown
-function gracefulShutdown(signal: string): void {
-  logger.info(`${signal} recibido. Cerrando servidor...`);
-  server.close(() => {
-    logger.info('Servidor cerrado correctamente.');
-    process.exit(0);
-  });
-}
-
-process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
-process.on('SIGINT', () => gracefulShutdown('SIGINT'));

@@ -1,31 +1,39 @@
 // ============================================
-// APP — configuración de Express
-// Dominio: Administración de Edificios
+// APP — Configuración Express
 // ============================================
 import express from 'express';
-import { morganMiddleware } from './config/logger';
-import unitsRouter from './routes/items.routes';
-import { notFound } from './middlewares/notFound';
-import { errorHandler } from './middlewares/errorHandler';
+import { unitsRouter } from './routes/units.routes';
+import { ownersRouter } from './routes/owners.routes';
+import { feesRouter } from './routes/fees.routes';
+import { maintenanceRouter } from './routes/maintenance.routes';
+import { ErrorResponse } from './types';
 
 const app = express();
 
-// 1. Middlewares generales
 app.use(express.json());
-app.use(morganMiddleware);
 
-// Health check
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok' });
+// Ruta de bienvenida en la raíz
+app.get('/', (_req, res) => {
+  res.json({ message: 'Bienvenido a la API de Administración de Edificios (Week 03)' });
 });
 
-// 2. Rutas del dominio — Unidades del edificio
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', week: '03', project: 'api-arquitectura' });
+});
+
+// Rutas del dominio: Administración de Edificios
 app.use('/api/v1/units', unitsRouter);
-
-// 3. Rutas no encontradas (después de todas las rutas)
-app.use(notFound);
-
-// 4. Error handler global (SIEMPRE último — 4 parámetros)
-app.use(errorHandler);
+app.use('/api/v1/owners', ownersRouter);
+app.use('/api/v1/fees', feesRouter);
+app.use('/api/v1/maintenance', maintenanceRouter);
+// Error handler — no modificar
+app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error(err.message);
+  const response: ErrorResponse = {
+    error: 'Internal Server Error',
+    message: err.message,
+  };
+  res.status(500).json(response);
+});
 
 export default app;

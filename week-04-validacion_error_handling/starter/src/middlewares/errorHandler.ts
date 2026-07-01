@@ -30,8 +30,9 @@ export function errorHandler(
   if (err instanceof AppError) {
     logger.warn(`[AppError ${err.statusCode}] ${err.message}`);
     res.status(err.statusCode).json({
-      error: err.statusCode >= 500 ? 'Internal Server Error' : 'Not Found',
+      error: err.statusCode >= 500 ? 'Internal Server Error' : (err.statusCode === 400 ? 'Bad Request' : 'Not Found'),
       message: err.message,
+      ...(err.details ? { details: err.details } : {})
     });
     return;
   }
